@@ -1,0 +1,15 @@
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\bin\Debug\net6.0\Pizzaria.exe
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\bin\Debug\net6.0\Pizzaria.deps.json
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\bin\Debug\net6.0\Pizzaria.runtimeconfig.json
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\bin\Debug\net6.0\Pizzaria.dll
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\bin\Debug\net6.0\Pizzaria.pdb
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.csproj.AssemblyReference.cache
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.AssemblyInfoInputs.cache
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.AssemblyInfo.cs
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.csproj.CoreCompileInputs.cache
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.dll
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\refint\Pizzaria.dll
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.pdb
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\Pizzaria.genruntimeconfig.cache
+C:\Users\etec\Downloads\App Pizzaria\Pizzaria\Pizzaria\obj\Debug\net6.0\ref\Pizzaria.dll
