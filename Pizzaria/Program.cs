@@ -1,153 +1,148 @@
-﻿
-using Pizzaria;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using Pizzaria;
 
 int opcao = 0;
 
-List<Produto> produtos = new List<Produto>();
+List<Produto> produtos = new List<Produto>
+{
+    new Pizzas("Calabresa", 40.00, "Mussarela, calabresa e cebola"),
+    new Pizzas("Mussarela", 38.00, "Mussarela, tomate e oregano"),
+    new Pizzas("Frango com Catupiry", 45.00, "Frango desfiado e catupiry"),
+    new Pizzas("Portuguesa", 48.00, "Presunto, ovos, cebola e mussarela"),
+    new Acompanhamentos("Coca-Cola 2L", 12.00, "Refrigerante de 2 litros"),
+    new Acompanhamentos("Batata Frita", 18.00, "Porção de batatas fritas"),
+    new Acompanhamentos("Guarana 2L", 10.00, "Refrigerante de 2 litros")
+};
+
 List<Produto> carrinho = new List<Produto>();
-
-// PRODUTOS BASE
-
-produtos.Add(new Pizzas("Calabresa", 40.00, "Mussarela, calabresa e cebola"));
-produtos.Add(new Pizzas("Mussarela", 38.00, "Mussarela, tomate e oregano"));
-produtos.Add(new Pizzas("Frango com Catupiry", 45.00, "Frango desfiado e catupiry"));
-produtos.Add(new Pizzas("Portuguesa", 48.00, "Presunto, ovos, cebola e mussarela"));
-
-produtos.Add(new Acompanhamentos("Coca-Cola 2L", 12.00, "Refrigerante de 2 litros"));
-produtos.Add(new Acompanhamentos("Batata Frita", 18.00, "Porção de batatas fritas"));
-produtos.Add(new Acompanhamentos("Guarana 2L", 10.00, "Refrigerante de 2 litros"));
-
-// MENU PRINCIPAL'
 
 do
 {
     Console.Clear();
-
-    Console.WriteLine("---------------- PIZZARIA ---------------\n\n");
+    Console.WriteLine("---------------- PIZZARIA ---------------\n");
     Console.WriteLine("0 - Iniciar venda");
     Console.WriteLine("1 - Registrar Pizzas");
     Console.WriteLine("2 - Registrar Acompanhamentos");
     Console.WriteLine("3 - Listar produtos");
     Console.WriteLine("4 - Sair");
 
-    Console.Write("\nEscolha uma opção: ");
-    opcao = int.Parse(Console.ReadLine());
+    opcao = LerInteiro("\nEscolha uma opção: ");
 
     switch (opcao)
     {
         case 0:
-
-            Console.Clear();
-
-            Console.WriteLine("---------- INICIAR VENDA ----------\n");
-
             carrinho.Clear();
 
-            AdicionarProdutos(produtos, carrinho, true);
+            AdicionarProdutos(produtos, carrinho, isPizza: true);
 
-            Console.Write("\nDeseja adicionar acompanhamentos? (S/N): ");
-            string resposta = Console.ReadLine().ToUpper();
-
-            if (resposta == "S")
+            if (LerSimNao("\nDeseja adicionar acompanhamentos? (S/N): ") == "S")
             {
-                AdicionarProdutos(produtos, carrinho, false);
+                AdicionarProdutos(produtos, carrinho, isPizza: false);
             }
 
-            Console.Clear();
+            bool decidirPedido = true;
 
-            Console.WriteLine("---------- RESUMO DA VENDA ----------\n");
-
-            double total = 0;
-
-            foreach (Produto produto in carrinho)
+            while (decidirPedido)
             {
-                produto.ExibirInformacoes();
-                Console.WriteLine("------------------------------");
+                Console.Clear();
+                Console.WriteLine("---------- RESUMO DO PEDIDO ----------\n");
 
-                total += produto.Valor;
+                if (carrinho.Count == 0)
+                {
+                    Console.WriteLine("O carrinho está vazio.");
+                    Console.WriteLine("\n1 - Adicionar produtos");
+                    Console.WriteLine("2 - Cancelar venda");
+
+                    int escolhaVazio = LerInteiro("\nEscolha: ");
+                    if (escolhaVazio == 1)
+                    {
+                        AdicionarProdutos(produtos, carrinho, isPizza: true);
+                        if (LerSimNao("\nDeseja adicionar acompanhamentos? (S/N): ") == "S")
+                        {
+                            AdicionarProdutos(produtos, carrinho, isPizza: false);
+                        }
+                        continue;
+                    }
+
+                    Console.WriteLine("\nVenda cancelada!");
+                    Pausar();
+                    decidirPedido = false;
+                    break;
+                }
+
+                double total = 0;
+                for (int i = 0; i < carrinho.Count; i++)
+                {
+                    Console.Write($"[{i}] ");
+                    carrinho[i].ExibirInformacoes();
+                    Console.WriteLine("------------------------------");
+                    total += carrinho[i].Valor;
+                }
+
+                Console.WriteLine($"\nTOTAL: R$ {total:F2}");
+                Console.WriteLine("\n1 - Finalizar venda");
+                Console.WriteLine("2 - Remover item do pedido");
+                Console.WriteLine("3 - Adicionar mais itens");
+                Console.WriteLine("4 - Cancelar venda");
+
+                int acao = LerInteiro("\nEscolha uma opção: ");
+
+                switch (acao)
+                {
+                    case 1:
+                        Console.WriteLine("\nVenda finalizada com sucesso!");
+                        Pausar();
+                        decidirPedido = false;
+                        break;
+
+                    case 2:
+                        int indiceRemover = LerInteiro("Digite o número [indice] do item para remover: ");
+                        if (indiceRemover >= 0 && indiceRemover < carrinho.Count)
+                        {
+                            Produto removido = carrinho[indiceRemover];
+                            carrinho.RemoveAt(indiceRemover);
+                            Console.WriteLine($"\n\"{removido.Nome}\" removido do pedido.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("\nÍndice inválido!");
+                        }
+                        Pausar();
+                        break;
+
+                    case 3:
+                        string tipoAdd = LerSimNao("Adicionar (S) Pizza ou (N) Acompanhamento? (S/N): ");
+                        AdicionarProdutos(produtos, carrinho, isPizza: tipoAdd == "S");
+                        break;
+
+                    case 4:
+                        carrinho.Clear();
+                        Console.WriteLine("\nVenda cancelada!");
+                        Pausar();
+                        decidirPedido = false;
+                        break;
+
+                    default:
+                        Console.WriteLine("\nOpção inválida!");
+                        Pausar();
+                        break;
+                }
             }
-
-            Console.WriteLine("\nTOTAL: R$ " + total.ToString("F2"));
-
-            Console.WriteLine("\n1 - Finalizar venda");
-            Console.WriteLine("2 - Cancelar venda");
-
-            Console.Write("\nEscolha: ");
-            int finalizar = int.Parse(Console.ReadLine());
-
-            if (finalizar == 1)
-            {
-                Console.WriteLine("\nVenda finalizada com sucesso!");
-            }
-            else
-            {
-                carrinho.Clear();
-                Console.WriteLine("\nVenda cancelada!");
-            }
-
-            Console.WriteLine("\nPressione ENTER para continuar...");
-            Console.ReadLine();
 
             break;
 
         case 1:
-
-            Console.Clear();
-
-            Console.WriteLine("---------- REGISTRAR PIZZA ----------\n");
-
-            Console.Write("Digite o nome da pizza: ");
-            string nomePizza = Console.ReadLine();
-
-            Console.Write("Digite o valor da pizza: ");
-            double valorPizza = double.Parse(Console.ReadLine());
-
-            Console.Write("Digite uma pequena descrição da pizza: ");
-            string descricaoPizza = Console.ReadLine();
-
-            Pizzas novaPizza = new Pizzas(nomePizza, valorPizza, descricaoPizza);
-
-            produtos.Add(novaPizza);
-
-            Console.WriteLine("\nPizza cadastrada com sucesso!");
-
-            Console.WriteLine("\nPressione ENTER para continuar...");
-            Console.ReadLine();
-
+            CadastrarProduto(produtos, isPizza: true);
             break;
 
         case 2:
-
-            Console.Clear();
-
-            Console.WriteLine("---------- REGISTRAR ACOMPANHAMENTO ----------\n");
-
-            Console.Write("Digite o nome do acompanhamento: ");
-            string nomeAcompanhamento = Console.ReadLine();
-
-            Console.Write("Digite o valor do acompanhamento: ");
-            double valorAcompanhamento = double.Parse(Console.ReadLine());
-
-            Console.Write("Digite uma pequena descrição do acompanhamento: ");
-            string descricaoAcompanhamento = Console.ReadLine();
-
-            Acompanhamentos novoAcompanhamento = new Acompanhamentos(nomeAcompanhamento, valorAcompanhamento, descricaoAcompanhamento);
-
-            produtos.Add(novoAcompanhamento);
-
-            Console.WriteLine("\nAcompanhamento cadastrado com sucesso!");
-
-            Console.WriteLine("\nPressione ENTER para continuar...");
-            Console.ReadLine();
-
+            CadastrarProduto(produtos, isPizza: false);
             break;
 
         case 3:
-
             Console.Clear();
-
             Console.WriteLine("---------- PRODUTOS CADASTRADOS ----------\n");
 
             if (produtos.Count == 0)
@@ -163,62 +158,62 @@ do
                 }
             }
 
-            Console.WriteLine("\nPressione ENTER para continuar...");
-            Console.ReadLine();
-
+            Pausar();
             break;
 
         case 4:
-
             Console.Clear();
-
             Console.WriteLine("Encerrando o sistema...");
-
             break;
 
         default:
-
             Console.Clear();
-
             Console.WriteLine("Opção inválida!");
-
-            Console.WriteLine("\nPressione ENTER para continuar...");
-            Console.ReadLine();
-
+            Pausar();
             break;
     }
 
 } while (opcao != 4);
 
+void CadastrarProduto(List<Produto> listaProdutos, bool isPizza)
+{
+    Console.Clear();
+    string tipo = isPizza ? "PIZZA" : "ACOMPANHAMENTO";
+    Console.WriteLine($"---------- REGISTRAR {tipo} ----------\n");
 
-// MÉTODO PARA ADICIONAR PRODUTOS AO CARRINHO
+    Console.Write($"Digite o nome do(a) {tipo.ToLower()}: ");
+    string nome = (Console.ReadLine() ?? "").Trim();
 
-void AdicionarProdutos(List<Produto> produtos, List<Produto> carrinho, bool pizza)
+    double valor = LerDouble($"Digite o valor do(a) {tipo.ToLower()}: ");
+
+    Console.Write($"Digite uma pequena descrição do(a) {tipo.ToLower()}: ");
+    string descricao = (Console.ReadLine() ?? "").Trim();
+
+    Produto novoProduto = isPizza
+        ? new Pizzas(nome, valor, descricao)
+        : new Acompanhamentos(nome, valor, descricao);
+
+    listaProdutos.Add(novoProduto);
+    Console.WriteLine($"\n{char.ToUpper(tipo[0]) + tipo.Substring(1).ToLower()} cadastrado(a) com sucesso!");
+    Pausar();
+}
+
+void AdicionarProdutos(List<Produto> listaProdutos, List<Produto> listaCarrinho, bool isPizza)
 {
     string resposta = "S";
 
     while (resposta == "S")
     {
         Console.Clear();
-
-        if (pizza)
-        {
-            Console.WriteLine("---------- ESCOLHA UMA PIZZA ----------\n");
-        }
-        else
-        {
-            Console.WriteLine("---------- ESCOLHA UM ACOMPANHAMENTO ----------\n");
-        }
+        Console.WriteLine(isPizza
+            ? "---------- ESCOLHA UMA PIZZA ----------\n"
+            : "---------- ESCOLHA UM ACOMPANHAMENTO ----------\n");
 
         List<Produto> disponiveis = new List<Produto>();
 
-        foreach (Produto produto in produtos)
+        foreach (Produto produto in listaProdutos)
         {
-            if (pizza && produto is Pizzas)
-            {
-                disponiveis.Add(produto);
-            }
-            else if (!pizza && produto is Acompanhamentos)
+            if ((isPizza && produto is Pizzas) || (!isPizza && produto is Acompanhamentos))
             {
                 disponiveis.Add(produto);
             }
@@ -227,21 +222,20 @@ void AdicionarProdutos(List<Produto> produtos, List<Produto> carrinho, bool pizz
         if (disponiveis.Count == 0)
         {
             Console.WriteLine("Nenhum produto disponível!");
+            Pausar();
             return;
         }
 
         for (int i = 0; i < disponiveis.Count; i++)
         {
-            Console.WriteLine(i + " - " + disponiveis[i].Nome + " | R$ " + disponiveis[i].Valor.ToString("F2"));
+            Console.WriteLine($"{i} - {disponiveis[i].Nome} | R$ {disponiveis[i].Valor:F2}");
         }
 
-        Console.Write("\nEscolha um produto: ");
-        int escolha = int.Parse(Console.ReadLine());
+        int escolha = LerInteiro("\nEscolha um produto: ");
 
         if (escolha >= 0 && escolha < disponiveis.Count)
         {
-            carrinho.Add(disponiveis[escolha]);
-
+            listaCarrinho.Add(disponiveis[escolha]);
             Console.WriteLine("\nProduto adicionado ao carrinho!");
         }
         else
@@ -249,7 +243,54 @@ void AdicionarProdutos(List<Produto> produtos, List<Produto> carrinho, bool pizz
             Console.WriteLine("\nOpção inválida!");
         }
 
-        Console.Write("\nDeseja adicionar outro produto? (S/N): ");
-        resposta = Console.ReadLine().ToUpper();
+        resposta = LerSimNao("\nDeseja adicionar outro produto? (S/N): ");
     }
+}
+
+int LerInteiro(string mensagem)
+{
+    while (true)
+    {
+        Console.Write(mensagem);
+        string entrada = (Console.ReadLine() ?? "").Trim();
+        if (int.TryParse(entrada, out int valor))
+        {
+            return valor;
+        }
+        Console.WriteLine("Digite um número inteiro válido.");
+    }
+}
+
+double LerDouble(string mensagem)
+{
+    while (true)
+    {
+        Console.Write(mensagem);
+        string entrada = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+        if (double.TryParse(entrada, NumberStyles.Any, CultureInfo.InvariantCulture, out double valor) && valor >= 0)
+        {
+            return valor;
+        }
+        Console.WriteLine("Digite um valor numérico válido (ex.: 42.50 ou 42,50).");
+    }
+}
+
+string LerSimNao(string mensagem)
+{
+    while (true)
+    {
+        Console.Write(mensagem);
+        string entrada = (Console.ReadLine() ?? "").Trim().ToUpper();
+        if (entrada == "S" || entrada == "N")
+        {
+            return entrada;
+        }
+        Console.WriteLine("Digite apenas S ou N.");
+    }
+}
+
+void Pausar()
+{
+    Console.WriteLine("\nPressione ENTER para continuar...");
+    Console.ReadLine();
 }
